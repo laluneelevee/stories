@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📖 微分と積分</title>
+<meta property="og:title" content="📖 微分と積分">
+<meta property="og:description" content="インタラクティブストーリーを体験しよう">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="📖 微分と積分">
+<meta name="twitter:description" content="インタラクティブストーリーを体験しよう">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f0f23;color:#e0e0e0;font-family:'Noto Sans JP',sans-serif;overflow:hidden;height:100vh}
+#game{position:relative;width:100%;height:100vh;display:flex;flex-direction:column;justify-content:flex-end}
+.bg{position:absolute;inset:0;transition:background 1s}
+.bg-night{background:linear-gradient(135deg,#0f0f23,#1a1a3e,#0d0d2b)}
+.bg-bright{background:linear-gradient(135deg,#e8f0fe,#d0e8ff,#f0f4ff)}
+.bg-sunset{background:linear-gradient(135deg,#2d1b3d,#8b3a62,#c4547a)}
+.bg-room{background:linear-gradient(135deg,#1a1520,#2a2035,#1f1a2e)}
+.character{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);width:140px;height:140px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,213,79,.5);animation:float 3s ease-in-out infinite;z-index:2}
+.character img{width:100%;height:100%;object-fit:cover}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
+.textbox{position:relative;z-index:3;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);border-top:2px solid rgba(255,213,79,.3);padding:24px 28px 28px;min-height:180px;cursor:pointer}
+.speaker{font-size:14px;font-weight:700;color:#FFD54F;margin-bottom:8px}
+.narrator{font-size:12px;color:#aaa;margin-bottom:8px}
+.text{font-size:16px;line-height:1.9;min-height:60px}
+.choices{display:flex;flex-direction:column;gap:10px;padding:24px;position:relative;z-index:3}
+.choice-btn{background:rgba(255,213,79,.12);border:1px solid rgba(255,213,79,.35);color:#FFD54F;padding:14px;border-radius:10px;font-size:15px;cursor:pointer;transition:all .2s;text-align:center}
+.choice-btn:hover{background:rgba(255,213,79,.25);transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.recommend-screen{position:relative;z-index:3;padding:24px;text-align:center}
+.recommend-screen h3{color:#FFD54F;font-size:18px;margin-bottom:20px}
+.rec-card{display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;color:#e0e0e0;transition:all .2s;text-align:left}
+.rec-card:hover{background:rgba(255,213,79,.12);border-color:rgba(255,213,79,.35);transform:translateY(-2px)}
+.rec-title{font-size:15px;font-weight:700;margin-bottom:6px}
+.rec-desc{font-size:13px;color:#aaa}
+.rec-badge{display:inline-block;background:rgba(255,213,79,.2);color:#FFD54F;font-size:11px;padding:3px 10px;border-radius:4px;margin-top:6px}
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.particle{position:absolute;width:3px;height:3px;background:rgba(255,213,79,.25);border-radius:50%;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-20px) scale(1);opacity:0}}
+.pattern-info{position:fixed;top:12px;right:12px;font-size:10px;color:rgba(255,255,255,.25);z-index:10}
+</style>
+</head>
+<body>
+<div id="game">
+  <div class="bg bg-night" id="bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="character" id="char" style="display:none">
+    <img id="charImg" src="" alt="">
+  </div>
+  <div class="textbox" id="textbox" style="display:none">
+    <div class="speaker" id="speaker" style="display:none"></div>
+    <div class="narrator" id="narrator" style="display:none"></div>
+    <div class="text" id="text"></div>
+  </div>
+  <div class="choices" id="choices" style="display:none"></div>
+  <div class="recommend-screen" id="recommend" style="display:none"></div>
+</div>
+<div class="pattern-info" id="patternInfo"></div>
+<script>
+var allScenarios = ["{\"title\":\"微分と積分\",\"subtitle\":\"\",\"characters\":{\"志保\":{\"name\":\"志保\",\"image\":\"/api/uploads/story-assets/character-1-b0d2dd1f9ee98fcb.png\"}},\"scenes\":[{\"speaker\":null,\"text\":\"画面には数式が並び、頭を抱えるあなた。難しい数式を前に、やる気がどんどん失せていく…そんな経験、ありますよね？\",\"bg\":\"room\"},{\"speaker\":\"志保\",\"text\":\"こんにちは！ナビゲーターの志保です。今日は、そんなあなたにぴったりの記事を紹介します！\",\"bg\":\"bright\"},{\"speaker\":\"志保\",\"text\":\"今回のテーマは…「微分と積分」！聞いただけで拒否反応が出そう？大丈夫、私も最初はそうでした（笑）。\",\"bg\":\"bright\"},{\"speaker\":null,\"text\":\"記事によると、微分は瞬間の変化率を求める操作で、積分は累積を求める操作らしい。自動車の速度計算や回路の設計にも使われているんだとか。\",\"bg\":\"room\"},{\"speaker\":\"志保\",\"text\":\"プログラミングをしていると避けて通れない道…それが微分と積分！でも、分かるとちょっとだけ得するかも？\",\"bg\":\"bright\"},{\"speaker\":\"志保\",\"text\":\"さあ、あなたはどうする？\",\"bg\":\"bright\"},{\"choices\":[{\"text\":\"記事を読んでみる\",\"jump\":\"scene_a\"},{\"text\":\"やっぱり無理…\",\"jump\":\"scene_b\"}]},{\"id\":\"scene_a\",\"speaker\":\"志保\",\"text\":\"記事を読んでみることにしたんですね！素晴らしい！微分と積分の世界へ、ようこそ！\",\"bg\":\"sunset\"},{\"speaker\":\"志保\",\"text\":\"記事の続きはこちらで読めます。きっと、新しい発見がありますよ！\",\"bg\":\"sunset\"},{\"recommend\":true,\"speaker\":null,\"text\":\"おすすめ記事\",\"bg\":\"night\"},{\"id\":\"scene_b\",\"speaker\":\"志保\",\"text\":\"諦めちゃいますか？まあ、最初は誰でもそうですよね。でも、いつか必要になる時が来るかもしれませんよ？\",\"bg\":\"night\"},{\"speaker\":\"志保\",\"text\":\"もし気が向いたら、この記事を思い出してくださいね！\",\"bg\":\"night\"},{\"recommend\":true,\"speaker\":null,\"text\":\"おすすめ記事\",\"bg\":\"night\"}],\"recommendations\":[{\"title\":\"本当は集中して書きたいのにダラダラと1日を無駄にしていませんか？ ー １ヶ月で10万文字書くためにおこなっている集中力の作り方をお伝えいたします\",\"desc\":\"\",\"url\":\"https://note.com/laluneelevee/n/naebb0edc284f\",\"badge\":\"有料 ¥300\"},{\"title\":\"髪を切りにいきました\",\"desc\":\"\",\"url\":\"https://note.com/laluneelevee/n/n622631cc94a4\",\"badge\":\"\"},{\"title\":\"書くことは難しいが、書かずにいることもまた難しい\",\"desc\":\"\",\"url\":\"https://note.com/laluneelevee/n/nfbca35fc834c\",\"badge\":\"\"}],\"trackingBaseUrl\":\"\"}"].map(function(s){return JSON.parse(s)});
+var pi = Math.floor(Math.random()*allScenarios.length);
+var S = allScenarios[pi];
+if(allScenarios.length>1) document.getElementById("patternInfo").textContent="Pattern "+(pi+1)+"/"+allScenarios.length;
+var idx=0,typing=false,fullText="",timer=null;
+var chars=S.characters||{};
+var charKey=Object.keys(chars)[0];
+var charData=charKey?chars[charKey]:{};
+var speed=30;
+function init(){
+  for(var i=0;i<25;i++){var p=document.createElement("div");p.className="particle";p.style.left=Math.random()*100+"%";p.style.animationDuration=(4+Math.random()*6)+"s";p.style.animationDelay=Math.random()*8+"s";document.getElementById("particles").appendChild(p)}
+  if(charData.image){document.getElementById("charImg").src=charData.image;document.getElementById("char").style.display="block"}
+  document.getElementById("textbox").onclick=next;
+  showScene()
+}
+function showScene(){
+  if(idx>=S.scenes.length)return;
+  var s=S.scenes[idx];
+  document.getElementById("textbox").style.display="none";
+  document.getElementById("choices").style.display="none";
+  document.getElementById("recommend").style.display="none";
+  if(s.bg){document.getElementById("bg").className="bg bg-"+s.bg}
+  if(s.choices){
+    var c=document.getElementById("choices");c.innerHTML="";c.style.display="flex";
+    s.choices.forEach(function(ch){var b=document.createElement("button");b.className="choice-btn";b.textContent=ch.text;b.onclick=function(){if(ch.jump){var ti=S.scenes.findIndex(function(x){return x.id===ch.jump});if(ti>=0){idx=ti;showScene();return}}idx++;showScene()};c.appendChild(b)})
+  }else if(s.recommend){
+    var r=document.getElementById("recommend");r.style.display="block";
+    r.innerHTML="<h3>\u304A\u3059\u3059\u3081\u8A18\u4E8B</h3>";
+    (S.recommendations||[]).forEach(function(rc){var a=document.createElement("a");a.className="rec-card";a.href=rc.url;a.target="_blank";a.innerHTML='<div class="rec-title">'+rc.title+'</div><div class="rec-desc">'+(rc.desc||"")+'</div>'+(rc.badge?'<span class="rec-badge">'+rc.badge+'</span>':"");r.appendChild(a)})
+  }else{
+    var tb=document.getElementById("textbox");tb.style.display="block";
+    var sp=document.getElementById("speaker"),nr=document.getElementById("narrator");
+    if(s.speaker){sp.textContent=s.speaker;sp.style.display="block";nr.style.display="none";document.getElementById("char").style.display=charData.image?"block":"none"}
+    else{sp.style.display="none";nr.textContent="\u30CA\u30EC\u30FC\u30B7\u30E7\u30F3";nr.style.display="block";document.getElementById("char").style.display="none"}
+    typeText(s.text||"")
+  }
+}
+function typeText(t){fullText=t;typing=true;var i=0;var el=document.getElementById("text");el.textContent="";clearInterval(timer);timer=setInterval(function(){if(i<t.length){el.textContent+=t[i];i++}else{typing=false;clearInterval(timer)}},speed)}
+function next(){if(typing){typing=false;clearInterval(timer);document.getElementById("text").textContent=fullText;return}idx++;if(idx<S.scenes.length)showScene()}
+init();
+</script>
+</body>
+</html>
