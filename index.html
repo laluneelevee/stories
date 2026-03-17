@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📖 ストーリー一覧</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f0f23;color:#e0e0e0;font-family:'Noto Sans JP',sans-serif;min-height:100vh;padding:40px 20px}
+h1{text-align:center;color:#ffd54f;font-size:24px;margin-bottom:8px}
+.sub{text-align:center;color:#888;font-size:13px;margin-bottom:40px}
+.stories{max-width:600px;margin:0 auto}
+.story-card{display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:20px;margin-bottom:16px;text-decoration:none;color:#e0e0e0;transition:all .2s}
+.story-card:hover{background:rgba(255,213,79,.12);border-color:rgba(255,213,79,.35);transform:translateY(-2px)}
+.story-title{font-size:16px;font-weight:700;color:#ffd54f;margin-bottom:4px}
+.story-desc{font-size:13px;color:#aaa}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<h1>📖 インタラクティブストーリー</h1>
+<p class="sub">by laluneelevee</p>
+<div class="stories" id="stories">
+<p style="text-align:center;color:#666;padding:40px">ストーリーを公開するとここに表示されます</p>
+</div>
+<script>
+// GitHub APIでリポジトリ内のstory-*.htmlファイルを自動リスト表示
+fetch("https://api.github.com/repos/laluneelevee/stories/contents/")
+.then(r=>r.json())
+.then(files=>{
+  var stories=files.filter(f=>f.name.match(/^story-\d+\.html$/)).sort((a,b)=>b.name.localeCompare(a.name));
+  if(stories.length===0)return;
+  var el=document.getElementById("stories");el.innerHTML="";
+  stories.forEach(f=>{
+    var id=f.name.match(/\d+/)[0];
+    var a=document.createElement("a");
+    a.className="story-card";
+    a.href=f.name;
+    a.innerHTML='<div class="story-title">📖 ストーリー #'+id+'</div><div class="story-desc">クリックして体験する</div>';
+    el.appendChild(a);
+  });
+})
+.catch(()=>{});
+</script>
+</body>
+</html>
